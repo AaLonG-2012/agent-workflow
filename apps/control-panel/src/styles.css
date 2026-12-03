@@ -224,8 +224,16 @@ p.section-sub { margin: 0 0 22px; color: var(--muted); font-size: 13px; }
 .live-empty h3 { margin: 0 0 8px; font-size: 20px; font-weight: 740; }
 .live-empty p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.75; }
 
+.live-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(430px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
 .live-card {
   position: relative;
+  min-width: 0;
   overflow: hidden;
   padding: 26px;
   border-radius: 26px;
@@ -466,5 +474,6 @@ p.section-sub { margin: 0 0 22px; color: var(--muted); font-size: 13px; }
   .modal { height: calc(100vh - 24px); width: calc(100vw - 24px); }
   .modal-backdrop { padding: 12px; }
   .metric-row { grid-template-columns: 1fr; }
+  .live-grid { grid-template-columns: 1fr; }
   .app { padding: 22px 14px 44px; }
 }

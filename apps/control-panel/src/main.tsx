@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { marked } from 'marked';
@@ -136,10 +136,7 @@ function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [modalOpen]);
 
-  const activeRun = useMemo(() => dashboard.live[0] ?? null, [dashboard.live]);
-  const currentStep = activeRun?.steps.find((step) => step.status === 'running')
-    ?? activeRun?.steps.find((step) => step.status === 'pending')
-    ?? null;
+  const liveRuns = dashboard.live;
 
   async function openWorkflow(key: string): Promise<void> {
     try {
@@ -175,9 +172,9 @@ function App() {
       {page === 'live' && (
         <main>
           <h2 className="section-title">正在运行</h2>
-          <p className="section-sub">这里只显示正在执行的工作流，不展示历史记录。</p>
+          <p className="section-sub">{liveRuns.length > 0 ? `${liveRuns.length} 个工作流正在并行运行，各自独立进度。` : '这里只显示正在执行的工作流，不展示历史记录。'}</p>
 
-          {!activeRun ? (
+          {liveRuns.length === 0 ? (
             <section className="live-empty">
               <div className="live-empty-inner">
                 <div className="live-orb" />
@@ -186,31 +183,40 @@ function App() {
               </div>
             </section>
           ) : (
-            <section className="live-card">
-              <div className="live-head">
-                <div>
-                  <div className="live-name">{activeRun.workflowName}</div>
-                  <div className="live-meta">{activeRun.statusLabel} · {activeRun.completedCount}/{activeRun.totalCount} 步 · {formatTime(activeRun.updatedAt)}</div>
-                </div>
-                <div className="live-pct">{activeRun.progress}<small>%</small></div>
-              </div>
-              <div className="bar"><i style={{ width: `${activeRun.progress}%` }} /></div>
-              <div className="current">
-                <small>当前阶段</small>
-                <div>{currentStep ? currentStep.title : '正在收尾'}</div>
-              </div>
-              <div className="live-steps">
-                {activeRun.steps.map((step) => (
-                  <div key={step.key} className={`live-step ${step.status}`}>
-                    <div className="dot">{symbol(step.status)}</div>
-                    <div>{step.title}</div>
-                    <div className="live-badge">
-                      {step.unitsTotal ? `${step.unitsDone ?? 0}/${step.unitsTotal}` : step.statusLabel}
+            <div className="live-grid">
+              {liveRuns.map((run) => {
+                const current = run.steps.find((step) => step.status === 'running')
+                  ?? run.steps.find((step) => step.status === 'pending')
+                  ?? null;
+                return (
+                  <section key={run.key} className="live-card">
+                    <div className="live-head">
+                      <div>
+                        <div className="live-name">{run.workflowName}</div>
+                        <div className="live-meta">{run.statusLabel} · {run.completedCount}/{run.totalCount} 步 · {formatTime(run.startedAt)} 启动</div>
+                      </div>
+                      <div className="live-pct">{run.progress}<small>%</small></div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            </section>
+                    <div className="bar"><i style={{ width: `${run.progress}%` }} /></div>
+                    <div className="current">
+                      <small>当前阶段</small>
+                      <div>{current ? current.title : '正在收尾'}</div>
+                    </div>
+                    <div className="live-steps">
+                      {run.steps.map((step) => (
+                        <div key={step.key} className={`live-step ${step.status}`}>
+                          <div className="dot">{symbol(step.status)}</div>
+                          <div>{step.title}</div>
+                          <div className="live-badge">
+                            {step.unitsTotal ? `${step.unitsDone ?? 0}/${step.unitsTotal}` : step.statusLabel}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
           )}
         </main>
       )}
