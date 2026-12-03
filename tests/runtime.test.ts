@@ -75,9 +75,10 @@ describe('runtime', () => {
     const { runtime, close } = makeRuntime();
     try {
       const imported = runtime.importWorkflow(sampleWorkflow());
-      const run = runtime.startRun({ workflowId: imported.id, params: {} });
+      const run = runtime.startRun({ workflowId: imported.id, title: '测试任务', params: {} });
 
       expect(run.status).toBe('running');
+      expect(runtime.getRun(run.runId)?.title).toBe('测试任务');
       expect(runtime.getRun(run.runId)?.workflowId).toBe('wf_test');
       expect(runtime.nextStep(run.runId).step?.id).toBe('s0');
     } finally {

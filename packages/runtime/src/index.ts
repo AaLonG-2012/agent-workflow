@@ -27,6 +27,7 @@ export interface RunView {
   workflowId: string;
   version: number;
   digest: string;
+  title: string;
   status: string;
   params: Record<string, unknown>;
   actorId: string;
@@ -164,6 +165,7 @@ export class AwfRuntime {
 
     const actorId = input.actorId ?? this.defaultActorId;
     const sessionId = input.sessionId ?? `${actorId}:${randomUUID()}`;
+    const title = input.title?.trim() || workflow.name;
     const runId = `run_${randomUUID().replaceAll('-', '').slice(0, 18)}`;
     const workspaceId = runId;
     const now = new Date().toISOString();
@@ -172,20 +174,20 @@ export class AwfRuntime {
     return this.db.transaction(() => {
       this.db.db.prepare(`
         INSERT INTO runs (
-          run_id, workflow_id, workflow_version, definition_digest, params_json,
+          run_id, workflow_id, workflow_version, definition_digest, title, params_json,
           status, actor_id, session_id, workspace_id, revision, current_step_id,
           summary, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, 'running', ?, ?, ?, 0, NULL, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, 'running', ?, ?, ?, 0, NULL, '', ?, ?)
       `).run(
         runId,
         workflow.id,
         workflow.version,
         stored.digest,
+        title,
         JSON.stringify(params),
         actorId,
         sessionId,
         workspaceId,
-        input.title ?? '',
         now,
         now,
       );
@@ -193,6 +195,7 @@ export class AwfRuntime {
         workflowId: workflow.id,
         version: workflow.version,
         digest: stored.digest,
+        title,
         params,
         sessionId,
       }, actorId);
@@ -226,6 +229,7 @@ export class AwfRuntime {
       workflowId: String(row.workflow_id),
       version: Number(row.workflow_version),
       digest: String(row.definition_digest),
+      title: String(row.title ?? row.summary ?? ''),
       status: String(row.status),
       params: JSON.parse(String(row.params_json)) as Record<string, unknown>,
       actorId: String(row.actor_id),

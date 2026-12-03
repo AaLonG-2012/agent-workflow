@@ -43,6 +43,7 @@ export class AwfDatabase {
         workflow_id TEXT NOT NULL,
         workflow_version INTEGER NOT NULL,
         definition_digest TEXT NOT NULL,
+        title TEXT NOT NULL DEFAULT '',
         params_json TEXT NOT NULL,
         status TEXT NOT NULL,
         actor_id TEXT NOT NULL,
@@ -160,6 +161,13 @@ export class AwfDatabase {
     this.ensureColumn('workflows', 'source_path', 'TEXT');
     this.ensureColumn('workflows', 'step_count', 'INTEGER NOT NULL DEFAULT 0');
     this.ensureColumn('workflows', 'imported_at', 'TEXT');
+    this.ensureColumn('runs', 'title', "TEXT NOT NULL DEFAULT ''");
+    this.db.exec(`
+      UPDATE runs
+      SET title = summary
+      WHERE title = '' AND summary != ''
+        AND status IN ('running', 'queued', 'paused', 'blocked')
+    `);
     this.ensureColumn('step_runs', 'outcome_note', 'TEXT');
     this.ensureColumn('step_runs', 'units_total', 'INTEGER NOT NULL DEFAULT 0');
     this.ensureColumn('step_runs', 'units_done', 'INTEGER NOT NULL DEFAULT 0');

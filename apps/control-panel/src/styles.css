@@ -226,7 +226,7 @@ p.section-sub { margin: 0 0 22px; color: var(--muted); font-size: 13px; }
 
 .live-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(430px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
   gap: 16px;
   align-items: start;
 }

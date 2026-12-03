@@ -21,6 +21,7 @@ type LiveStep = {
 
 type LiveRun = {
   key: string;
+  title: string;
   workflowName: string;
   status: Status;
   statusLabel: string;
@@ -192,8 +193,8 @@ function App() {
                   <section key={run.key} className="live-card">
                     <div className="live-head">
                       <div>
-                        <div className="live-name">{run.workflowName}</div>
-                        <div className="live-meta">{run.statusLabel} · {run.completedCount}/{run.totalCount} 步 · {formatTime(run.startedAt)} 启动</div>
+                        <div className="live-name">{run.title || run.workflowName}</div>
+                        <div className="live-meta">{run.workflowName} · {run.statusLabel} · {run.completedCount}/{run.totalCount} 步 · {formatTime(run.startedAt)} 启动</div>
                       </div>
                       <div className="live-pct">{run.progress}<small>%</small></div>
                     </div>

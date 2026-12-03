@@ -151,6 +151,7 @@ function buildDashboard() {
     return {
       key: run.runId,
       workflowKey: run.workflowId,
+      title: run.title || workflow?.name || run.workflowId,
       workflowName: workflow?.name ?? run.workflowId,
       status: run.status,
       statusLabel: statusLabel(run.status),

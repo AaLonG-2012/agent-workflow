@@ -93,14 +93,14 @@ export function createMcpServer(runtime: AwfRuntime): McpServer {
   server.registerTool(
     'awf_run_start',
     {
-      description: 'Start a new pinned workflow run. Returns runId and workspaceId.',
+      description: 'Start a new pinned workflow run. title is the human-readable task name used to distinguish concurrent runs.',
       inputSchema: z.object({
         workflowId: z.string().min(1),
         version: z.number().int().positive().optional(),
+        title: z.string().min(1),
         params: z.record(z.string(), z.unknown()).default({}),
         actorId: actorSchema(),
         sessionId: z.string().min(1).optional(),
-        title: z.string().optional(),
       }),
     },
     async ({ workflowId, version, params, actorId, sessionId, title }) => {
