@@ -1,14 +1,17 @@
 services:
   agent-workflow:
-    build: .
+    build:
+      context: .
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:24-alpine}
     ports:
       - "7390:7390"
     environment:
       AWF_HOST: 0.0.0.0
       AWF_PORT: 7390
       AWF_DATA_DIR: /data
-      AWF_WORKFLOWS_DIR: /app/workflows
+      AWF_WORKFLOWS_DIR: /opt/agent-workflow/workflows
     volumes:
-      - ./workflows:/app/workflows
-      - ./data:/data
+      - ./workflows:/opt/agent-workflow/workflows
+      - ./.agent-workflow:/data
     restart: unless-stopped

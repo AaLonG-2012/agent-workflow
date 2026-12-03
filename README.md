@@ -40,15 +40,21 @@ docker compose up --build
 
 - 控制台和 MCP：<http://127.0.0.1:7390>
 - 工作流目录挂载：`./workflows`
-- 运行数据挂载：`./data`
-
-Docker 不是开发前提。本地开发仍然使用 `npm run dev`。
+- 运行数据挂载：`./.agent-workflow`
 
 如果 Docker Hub 不可达，可以换用镜像源构建：
 
 ```bash
+NODE_IMAGE=docker.1ms.run/library/node:24-alpine docker compose up --build
+```
+
+或者直接：
+
+```bash
 docker build --build-arg NODE_IMAGE=docker.1ms.run/library/node:24-alpine -t agent-workflow .
 ```
+
+Docker 不是开发前提。本地开发仍然使用 `npm run dev`。
 
 ## 目录
 
