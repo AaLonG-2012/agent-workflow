@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "agent-workflow": {
+      "type": "http",
+      "url": "http://127.0.0.1:7390/mcp"
+    }
+  }
+}

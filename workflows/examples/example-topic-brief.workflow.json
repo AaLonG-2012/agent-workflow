@@ -1,0 +1,115 @@
+{
+  "format": "awf.runbook/2",
+  "id": "example-topic-brief",
+  "name": "示例：主题资料简报",
+  "version": 1,
+  "summary": "用一个可执行的小工作流演示固定步骤、工具绑定、批处理与门禁。",
+  "description": "# 示例工作流\n\n这个文件用于演示 Agent Workflow 的 runbook 结构：每个步骤都保留明确的执行说明，同时可以声明批处理、证据要求和门禁。",
+  "category": "示例",
+  "tags": ["示例", "资料", "批处理"],
+  "icon": "✦",
+  "whenToUse": ["需要快速收集一个主题的公开资料时"],
+  "skills": [],
+  "params": [
+    {
+      "name": "topic",
+      "label": "主题",
+      "description": "需要收集资料的主题",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "max_sources",
+      "label": "来源数量",
+      "description": "最多收集多少个来源",
+      "type": "number",
+      "required": false,
+      "default": 3
+    }
+  ],
+  "procedure": {
+    "objective": "生成一份可追溯的主题资料简报",
+    "phases": [
+      { "id": "collect", "title": "收集", "order": 1 },
+      { "id": "verify", "title": "核验", "order": 2 }
+    ],
+    "completion": {
+      "requiredSteps": ["s2-gate"],
+      "requiredGates": [],
+      "allowCompletedWithGaps": false
+    }
+  },
+  "steps": [
+    {
+      "id": "s1-collect",
+      "title": "收集公开来源",
+      "phase": "collect",
+      "order": 1,
+      "kind": "collection",
+      "goal": "找出主题的公开资料，并记录来源",
+      "instructions": "逐个搜索与主题相关的公开来源。每个来源记录标题、URL、发布时间、采集时间和一句摘要。摘要只作线索，不能替代原文。",
+      "uses": [
+        {
+          "capability": "web.search",
+          "kind": "mcp",
+          "preferred": "tavily",
+          "required": true,
+          "purpose": "发现候选来源",
+          "operations": ["search"]
+        }
+      ],
+      "inputs": [{ "name": "topic", "from": "param:topic", "required": true }],
+      "execution": {
+        "mode": "batch",
+        "batch": {
+          "itemsFrom": "param:topic",
+          "batchSize": 5,
+          "maxConcurrency": 2,
+          "continueOnItemError": true,
+          "checkpointEvery": 5,
+          "completion": { "requiredRatio": 1, "allowDocumentedGaps": true }
+        }
+      },
+      "expectedOutputs": [
+        { "name": "sources", "kind": "json", "path": "sources.json", "required": true }
+      ],
+      "evidence": [
+        { "kind": "url", "description": "每个来源的原始链接", "per": "item", "minimum": 1 }
+      ],
+      "success": ["来源数量达到 max_sources，或每个缺口都有原因"],
+      "failure": {
+        "onError": "retry",
+        "retry": { "maxAttempts": 2, "backoffMs": 1000 },
+        "onItemFailure": "continue"
+      },
+      "optionality": "required",
+      "estimate": { "min": 3, "typical": 8, "max": 20 }
+    },
+    {
+      "id": "s2-gate",
+      "title": "来源完整性门禁",
+      "phase": "verify",
+      "order": 1,
+      "kind": "gate",
+      "goal": "确认每个来源都有 URL 和摘要，缺口有记录",
+      "instructions": "检查 sources.json。每个来源必须有 URL、标题和摘要；缺失项写入 gaps.md。存在未解释缺口时不得标记完成。",
+      "dependsOn": ["s1-collect"],
+      "gate": {
+        "type": "coverage",
+        "criteria": ["每个来源都有 URL", "每个缺口都有原因"],
+        "onFail": "loopback",
+        "target": "s1-collect"
+      },
+      "expectedOutputs": [
+        { "name": "gaps", "kind": "markdown", "path": "gaps.md", "required": false }
+      ],
+      "optionality": "required",
+      "estimate": { "min": 1, "typical": 2, "max": 5 }
+    }
+  ],
+  "outputs": ["sources.json", "gaps.md"],
+  "guards": { "requireConfirm": false, "destructive": false, "stopOnFailure": true },
+  "revisionLog": [
+    { "version": 1, "at": "2026-12-03", "by": "system", "note": "示例工作流" }
+  ]
+}

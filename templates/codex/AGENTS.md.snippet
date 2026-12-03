@@ -1,0 +1,11 @@
+# Agent Workflow
+
+When a task matches a reusable workflow, treat the Agent Workflow MCP server as the authoritative source of workflow definitions and run state.
+
+- Discover workflows with `awf_workflow_list`.
+- Read the selected workflow with `awf_workflow_get`.
+- Start runs with `awf_run_start`.
+- Execute steps via `awf_step_next`, `awf_step_claim`, `awf_step_complete`, `awf_step_fail`.
+- Finish every run with `awf_run_finish`.
+- Use a distinct `actorId` per agent session.
+- Do not duplicate workflow instructions into this file or other agent-local docs.

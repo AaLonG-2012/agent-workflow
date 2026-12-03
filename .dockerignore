@@ -1,0 +1,9 @@
+node_modules
+dist
+.agent-workflow
+data
+.git
+.gitignore
+.idea
+*.log
+coverage

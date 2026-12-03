@@ -1,0 +1,21 @@
+{
+  "name": "@agent-workflow/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "node -e \"require('node:fs').mkdirSync('dist',{recursive:true})\" && npx tsc --ignoreConfig --outDir dist --module NodeNext --moduleResolution NodeNext --target ES2023 --strict --skipLibCheck --esModuleInterop --declaration false src/index.ts",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@agent-workflow/core": "0.1.0",
+    "@agent-workflow/mcp": "0.1.0",
+    "@agent-workflow/runtime": "0.1.0",
+    "@agent-workflow/storage": "0.1.0",
+    "@fastify/sensible": "^6.0.8",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "fastify": "^5.12.8",
+    "zod": "^4.6.7"
+  }
+}

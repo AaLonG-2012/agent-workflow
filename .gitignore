@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.agent-workflow/
+.env
+.env.*
+!.env.example
+coverage/
+.DS_Store
+Thumbs.db
+.tmp-*
+
+# Personal workflow definitions stay local. Only examples are published.
+workflows/*.workflow.json
+!workflows/examples/*.workflow.json
+
+data/
