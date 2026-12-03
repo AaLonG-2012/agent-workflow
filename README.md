@@ -44,6 +44,12 @@ docker compose up --build
 
 Docker 不是开发前提。本地开发仍然使用 `npm run dev`。
 
+如果 Docker Hub 不可达，可以换用镜像源构建：
+
+```bash
+docker build --build-arg NODE_IMAGE=docker.1ms.run/library/node:24-alpine -t agent-workflow .
+```
+
 ## 目录
 
 ```text
